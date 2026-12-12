@@ -1,8 +1,18 @@
-# Mathew (A7157558) — fetched 2026-12-07 from https://www.parkrun.com.au/parkrunner/7157558/ (Event Summaries)
-# total: 180
-# Latest run: 2026-11-28 Willoughby
+# Mathew (A7157558) — fetched 2026-12-12 from https://www.parkrun.com.au/parkrunner/7157558/ (Event Summaries)
+# total: 181
+# Latest run: 2026-12-12 Chipping Norton
 # Volunteer credits: 18
 # Volunteer roles: Timekeeper 3, Token Sorting 1, Photographer 2, Marshal 4, Pre-event Setup 1, Barcode Scanning 5, Finish Tokens 2, Funnel Manager 1, Event Day Course Check 1
+# Recent: 2026-12-12 Chipping Norton
+# Recent: 2026-11-28 Willoughby
+# Recent: 2026-11-21 Cabarita
+# Recent: 2026-11-14 Willoughby
+# Recent: 2026-10-24 Rhodes
+# Recent: 2026-10-17 Newport Lakes
+# Recent: 2026-10-10 Wildflower
+# Recent: 2026-10-03 North Sydney
+# Recent: 2026-09-26 Willoughby
+# Recent: 2026-09-12 Sky River Path
 # Event|Runs|BestTime
 Willoughby|26|19:55
 Cleland|8|22:08
@@ -34,6 +44,7 @@ Huskisson|2|19:17
 Rhodes|2|20:49
 Dolls Point|2|21:25
 East Richmond|2|20:25
+Chipping Norton|2|21:44
 Auburn Botanic Gardens|2|19:35
 Naracoorte Lake|1|20:52
 West Beach|1|19:47
@@ -87,7 +98,6 @@ Hikarigaoka koen|1|18:45
 Whalan Reserve|1|20:54
 Cyril Curtain Reserve|1|22:57
 Scribbly Gums Conservation|1|24:59
-Chipping Norton|1|21:44
 Yackandandah Rail Trail|1|20:57
 Penrith Lakes|1|20:32
 Two Rivers Wines|1|22:08

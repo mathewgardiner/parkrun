@@ -1,36 +1,47 @@
-# Judi (A7342171) — fetched 2026-12-07 from https://www.parkrun.com.au/parkrunner/7342171/ (Event Summaries)
-# total: 204
-# Latest run: 2026-12-05 North Sydney
+# Judi (A7342171) — fetched 2026-12-12 from https://www.parkrun.com.au/parkrunner/7342171/ (Event Summaries)
+# total: 205
+# Latest run: 2026-12-12 Chipping Norton
 # Volunteer credits: 26
 # Volunteer roles: Timekeeper 1, Token Sorting 2, Marshal 5, Pre-event Setup 1, Other 1, Barcode Scanning 5, Finish Tokens 1, Funnel Manager 3, Finish Token Support 3, Tail Walker 5, parkwalker 1
+# Recent: 2026-12-12 Chipping Norton
+# Recent: 2026-12-05 North Sydney
+# Recent: 2026-11-28 Willoughby
+# Recent: 2026-11-21 Cabarita
+# Recent: 2026-11-14 Willoughby
+# Recent: 2026-11-07 Willoughby
+# Recent: 2026-10-31 Willoughby
+# Recent: 2026-10-24 Rhodes
+# Recent: 2026-10-17 Southern Highlands Botanic Gardens
+# Recent: 2026-10-10 Wildflower
 # Event|Runs|BestTime
 Willoughby|51|29:20
 North Sydney|16|30:51
 Southern Highlands Botanic Gardens|9|29:24
 Wentworth Common|5|28:59
 Wildflower|5|33:33
-Curl Curl|4|28:30
-GreenWay|4|29:16
-Centennial|4|30:33
-Pirrama|4|29:07
-Panania|4|28:45
 St Peters|4|31:10
-Cooks River|4|30:31
-Menai|4|29:51
-Parramatta|4|30:02
 Rhodes|4|30:29
-Macquarie University|3|30:37
+Parramatta|4|30:02
+Menai|4|29:51
+Cooks River|4|30:31
+Panania|4|28:45
+Pirrama|4|29:07
+Centennial|4|30:33
+GreenWay|4|29:16
+Curl Curl|4|28:30
+Werrington Lakes Reserve|3|30:14
 East Richmond|3|30:39
-Auburn Botanic Gardens|3|29:44
 Mosman|3|30:37
 The Ponds|3|30:58
-Werrington Lakes Reserve|3|30:14
+Macquarie University|3|30:37
+Auburn Botanic Gardens|3|29:44
+Chipping Norton|3|30:02
 Dolls Point|3|29:35
 Kamay|3|30:13
 Cronulla|3|32:03
-Chipping Norton|2|30:02
-Elara Riparian Parklands|2|29:19
 Mt Penang|2|30:48
+Elara Riparian Parklands|2|29:19
+Galston|2|30:37
 Rex Jackson Oval|2|32:53
 Australian Botanic Garden Mount Annan|2|34:53
 Penrith Lakes|2|29:17
@@ -41,8 +52,7 @@ Whalan Reserve|2|30:37
 Rooty Hill|2|28:31
 Rouse Hill|2|32:30
 Casula Parklands|2|31:53
-Galston|2|30:37
-Mount Ainslie|1|31:45
+Coffs Harbour|1|32:15
 Cabarita|1|45:53
 Marecchia|1|37:28
 Sandon Point|1|47:00
@@ -61,7 +71,7 @@ Kingscliff|1|35:02
 Woy Woy|1|31:23
 Shellharbour|1|31:00
 Batemans Bay|1|32:52
-Avondale University College|1|29:56
 Orange|1|34:51
+Avondale University College|1|29:56
 Picton|1|28:52
-Coffs Harbour|1|32:15
+Mount Ainslie|1|31:45

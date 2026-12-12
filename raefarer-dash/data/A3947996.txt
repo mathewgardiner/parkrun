@@ -1,27 +1,38 @@
-# Katie (A3947996) — fetched 2026-12-07 from https://www.parkrun.com.au/parkrunner/3947996/ (Event Summaries)
-# total: 186
-# Latest run: 2026-12-05 North Sydney
+# Katie (A3947996) — fetched 2026-12-12 from https://www.parkrun.com.au/parkrunner/3947996/ (Event Summaries)
+# total: 187
+# Latest run: 2026-12-12 Chipping Norton
 # Volunteer credits: 19
 # Volunteer roles: Timekeeper 1, Token Sorting 6, Marshal 3, Other 1, Barcode Scanning 3, Funnel Manager 1, Tail Walker 3, parkwalker 1
+# Recent: 2026-12-12 Chipping Norton
+# Recent: 2026-12-05 North Sydney
+# Recent: 2026-11-28 Willoughby
+# Recent: 2026-11-21 Cabarita
+# Recent: 2026-11-14 Willoughby
+# Recent: 2026-11-07 Willoughby
+# Recent: 2026-10-31 Port Macquarie
+# Recent: 2026-10-24 Rhodes
+# Recent: 2026-10-17 North Sydney
+# Recent: 2026-10-10 Wildflower
 # Event|Runs|BestTime
 Willoughby|44|22:13
 North Sydney|19|22:27
 Parramatta|5|22:16
 Wentworth Common|5|21:57
-Centennial|4|23:24
 Rhodes|4|22:06
+Centennial|4|23:24
 GreenWay|4|23:05
 Wildflower|4|24:44
-Werrington Lakes Reserve|3|23:43
 East Richmond|3|21:43
+Werrington Lakes Reserve|3|23:43
 Curl Curl|3|22:08
 Panania|3|22:50
 St Peters|3|23:40
 Pirrama|3|23:21
+Macquarie University|3|22:40
 Southern Highlands Botanic Gardens|3|21:36
 Cooks River|3|23:33
 The Ponds|3|23:01
-Macquarie University|3|22:40
+Chipping Norton|3|21:56
 Auburn Botanic Gardens|3|23:03
 Mosman|3|22:33
 Dolls Point|3|22:58
@@ -36,12 +47,11 @@ Cowpasture Reserve, Camden|2|23:16
 Kamay|2|24:17
 Whalan Reserve|2|21:35
 Menai|2|23:27
-Rooty Hill|2|20:50
 Galston|2|24:21
+Rooty Hill|2|20:50
 Rouse Hill|2|26:32
 Cronulla|2|27:38
 Casula Parklands|2|22:45
-Chipping Norton|2|21:56
 San Remo|1|22:58
 Hikarigaoka koen|1|24:04
 Reddall Reserve|1|22:21
@@ -61,8 +71,8 @@ Albert, Melbourne|1|25:51
 Lithgow|1|24:42
 Woy Woy|1|25:04
 Batemans Bay|1|26:59
-Avondale University College|1|25:45
 Orange|1|29:39
+Avondale University College|1|25:45
 Picton|1|23:37
 Folkestone|1|26:19
 Richmond|1|27:29
