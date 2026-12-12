@@ -25,19 +25,23 @@
   const first = h2.split(/\s+/)[0];  // first name only: no surnames in the public repo
   // Latest run, from "Most Recent parkruns" (used by refresh-status.ps1 to tell whether this week's result is in)
   const recent = tables.find((t) => heads(t).includes('Run Date'));
-  let latest = 'none';
+  // Every row of it too, as '# Recent:' lines: build.ps1 keeps each event's last run date from them.
+  const recentRuns = [];
   if (recent) {
-    const r = recent.querySelector('tbody tr');
-    const c = r ? cells(r) : [];
-    const dm = (c[col(recent, 'Run Date')] || '').match(/(\d{2})\/(\d{2})\/(\d{4})/);
-    if (dm) latest = `${dm[3]}-${dm[2]}-${dm[1]} ${(c[col(recent, 'Event')] || '').replace(' parkrun', '')}`;
+    for (const r of recent.querySelectorAll('tbody tr')) {
+      const c = cells(r);
+      const dm = (c[col(recent, 'Run Date')] || '').match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (dm) recentRuns.push(`${dm[3]}-${dm[2]}-${dm[1]} ${(c[col(recent, 'Event')] || '').replace(' parkrun', '')}`);
+    }
   }
+  const latest = recentRuns[0] || 'none';
   return [
     `# ${first} (${id}) — fetched ${today} from ${location.href} (Event Summaries)`,
     `# total: ${total}`,
     `# Latest run: ${latest}`,
     `# Volunteer credits: ${credits}`,
     `# Volunteer roles: ${roles.join(', ')}`,
+    ...recentRuns.map((r) => `# Recent: ${r}`),
     '# Event|Runs|BestTime',
     ...rows
   ].join('\n') + '\n';

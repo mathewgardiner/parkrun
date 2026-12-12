@@ -1,0 +1,63 @@
+# Judi (A7342171) — last run at each event, fetched 2026-12-12 from https://www.parkrun.com.au/parkrunner/7342171/all/ (All Results, 205 runs)
+# Event|LastRun
+Chipping Norton|2026-12-12
+North Sydney|2026-12-05
+Willoughby|2026-11-28
+Cabarita|2026-11-21
+Rhodes|2026-10-24
+Southern Highlands Botanic Gardens|2026-10-17
+Wildflower|2026-10-10
+Marecchia|2026-09-12
+Wentworth Common|2026-08-29
+Sandon Point|2026-08-01
+East Richmond|2026-07-11
+The Ponds|2026-06-27
+Auburn Botanic Gardens|2026-06-13
+Mt Penang|2026-05-23
+Lawson|2026-05-16
+Centennial|2026-04-25
+Curl Curl|2026-04-18
+Pirrama|2026-03-28
+Zeehan Golf Club|2026-03-21
+Queens Domain|2026-03-14
+GreenWay|2026-03-07
+Parramatta|2026-01-01
+San Remo|2025-12-27
+Rex Jackson Oval|2025-12-20
+Pioneer Dairy|2025-12-13
+Kawana|2025-11-29
+Elara Riparian Parklands|2025-11-22
+Cooks River|2025-09-27
+Mudgee|2025-09-20
+Australian Botanic Garden Mount Annan|2025-09-13
+Penrith Lakes|2025-09-06
+Dolls Point|2025-08-16
+St Peters|2025-08-02
+Mosman|2025-07-19
+Horseshoe Bay Reserve|2025-06-21
+Whalan Reserve|2025-05-10
+Macquarie University|2025-04-12
+Hikarigaoka koen|2025-03-15
+Rooty Hill|2025-03-01
+Casula Parklands|2025-02-01
+Werrington Lakes Reserve|2025-01-18
+Panania|2024-12-21
+Menai|2024-12-14
+Nepean River|2024-11-16
+Cowpasture Reserve, Camden|2024-11-09
+Lithgow|2024-11-02
+Galston|2024-09-28
+Woy Woy|2024-09-07
+Shellharbour|2024-08-24
+Avondale University College|2024-07-20
+Picton|2024-07-06
+Cronulla|2024-05-25
+Campbelltown|2024-05-18
+Kamay|2024-05-11
+Mount Ainslie|2024-02-10
+Rouse Hill|2024-01-01
+Orange|2023-09-23
+Batemans Bay|2023-09-16
+Coffs Harbour|2023-03-04
+Kingscliff|2022-10-15
+Clare Valley|2022-05-07

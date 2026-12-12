@@ -65,6 +65,10 @@
   .gp-seg .gp-swatch { margin: 0; }
   .gp-pick-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
   .gp-pick { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+  .gp-sort { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 600; color: var(--color-fg); background: transparent; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 5px 12px; cursor: pointer; max-width: 100%; }
+  .gp-sort:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .gp-table .gp-ls { display: none; }
+  .gp-table.gp-visit .gp-ls { display: table-cell; }
 
   .gp-scroll { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); box-shadow: var(--pr-shadow); }
   .gp-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
@@ -111,6 +115,7 @@
     #events .gp-table td.gp-p:nth-child(7) { grid-column: 3; }
     #events .gp-table td.gp-p:nth-child(8) { grid-column: 4; }
     #events .gp-table td.gp-p .gp-pb { display: inline; margin: 0; }
+    #events .gp-table.gp-visit td.gp-ls { display: block; grid-column: 2 / -1; grid-row: 4; }
     #events .gp-table td.gp-nb .gp-pips { margin-left: 4px; }
   }
 
@@ -151,7 +156,7 @@
 
   <section class="gp-section" id="events">
     <h2>Where to go next</h2>
-    <p class="gp-note">Ranked by who in the group needs it, then drive time from Cammeray.</p>
+    <p class="gp-note">Ranked by who in the group needs it, then the order you pick: drive time from Cammeray, or longest since you were last there.</p>
     <div class="gp-pick">
       <span class="gp-pick-label" id="going-label">Who's going</span>
       <div class="gp-seg" role="group" aria-labelledby="going-label">
@@ -159,6 +164,13 @@
         <button type="button" class="gp-going gp-katie" data-key="katie" aria-pressed="true"><span class="gp-swatch"></span>Katie</button>
         <button type="button" class="gp-going gp-mathew" data-key="mathew" aria-pressed="true"><span class="gp-swatch"></span>Mathew</button>
       </div>
+      <label class="gp-pick-label" for="gp-sort">Then by</label>
+      <select id="gp-sort" class="gp-sort">
+        <option value="drive">Drive time</option>
+        <option value="earliest">Longest since: earliest of us</option>
+        <option value="latest">Longest since: latest of us</option>
+        <option value="mean">Longest since: mean of us</option>
+      </select>
     </div>
     <div class="gp-legend">
       <span><span class="gp-c gp-zero">0</span> never run</span>
@@ -178,6 +190,7 @@
           <th data-field="runs_judi" class="gp-p">Judi</th>
           <th data-field="runs_katie" class="gp-p">Katie</th>
           <th data-field="runs_mathew" class="gp-p">Mathew</th>
+          <th data-field="since" class="gp-ls" id="gp-ls-head">Since</th>
         </tr></thead>
         <tbody data-draw="going-table"></tbody>
       </table>
@@ -261,7 +274,7 @@
     <summary>About these numbers</summary>
     <ul>
       <li>Raefarer: a round is a run at all 36 Greater Sydney parkruns. An event none of you has run doesn't count yet; once anyone runs it, it counts for everyone. A finished round stays finished, so a new event joins the round you're working on.</li>
-      <li>Where to go next: ranked by how many of the group need it, then events the others have already done (saving shared ones for when you're all together), then drive time.</li>
+      <li>Where to go next: ranked by how many of the group need it, then events the others have already done (saving shared ones for when you're all together), then your "Then by" pick. Drive time is from Cammeray. "Longest since" uses the last time each person going ran there: earliest of us puts first the event one of you has been away from longest, latest of us the event none of you has been to for longest, and mean of us averages them. Someone who has never run it counts as longest of all. Since shows how long ago, by that measure.</li>
       <li>Next t-shirt: parkrun milestones are 25, 50, 100, 200, 250, then every 100 to 1000, for runs and for volunteer credits. The date is a projection: a parkrun every Saturday plus Christmas Day and New Year's Day, minus any you say you'll miss.</li>
       <li>Family tiles: change since the previous weekly refresh.</li>
       <li>Volunteer credits: one per day volunteered, from each parkrun profile.</li>
@@ -279,6 +292,7 @@
     going: new Set(['judi', 'katie', 'mathew']),
     missed: { judi: 0, katie: 0, mathew: 0 },
     who: 'all',
+    sort: (() => { try { return localStorage.getItem('gp-sort') || 'drive'; } catch (e) { return 'drive'; } })(),
     color: (key) => `var(--gp-${key})`
   };
 
@@ -289,6 +303,14 @@
       b.setAttribute('aria-pressed', String(G.going.has(b.dataset.key)));
       dash.draw('going-table');
     });
+  });
+  const sortSel = document.getElementById('gp-sort');
+  if (![...sortSel.options].some((o) => o.value === window.GP.sort)) window.GP.sort = 'drive';
+  sortSel.value = window.GP.sort;
+  sortSel.addEventListener('change', () => {
+    window.GP.sort = sortSel.value;
+    try { localStorage.setItem('gp-sort', sortSel.value); } catch (e) { /* not kept */ }
+    dash.draw('going-table');
   });
   document.querySelectorAll('.gp-miss-in').forEach((inp) => {
     inp.addEventListener('input', () => {
@@ -392,6 +414,16 @@
     }
   });
 
+  // How long ago a yyyy-mm-dd date was: days, then weeks, months, years.
+  const ago = (d) => {
+    const days = Math.max(0, Math.round((Date.now() - Date.parse(d + 'T00:00:00Z')) / 864e5));
+    if (days === 0) return 'today';
+    if (days < 14) return `${days} d`;
+    if (days < 56) return `${Math.round(days / 7)} wk`;
+    if (days < 730) return `${Math.round(days / 30.44)} mo`;
+    return `${(days / 365.25).toFixed(1)} yr`;
+  };
+
   dash.draw('going-table', (tbody) => {
     const G = window.GP;
     const c = rowsOf('combos');
@@ -399,15 +431,19 @@
     if (!c) return;
     const combo = G.order.filter((k) => G.going.has(k)).join('+');
     if (!combo) {
-      const tr = el('tr', 'gp-empty'); const td = el('td', null, 'Pick at least one person to rank events.'); td.colSpan = 8; tr.appendChild(td); tbody.appendChild(tr);
+      const tr = el('tr', 'gp-empty'); const td = el('td', null, 'Pick at least one person to rank events.'); td.colSpan = 9; tr.appendChild(td); tbody.appendChild(tr);
       return;
     }
-    const rows = c.filter((r) => r.combo === combo).sort((a, b) => a.rank - b.rank);
+    const visit = G.sort !== 'drive';
+    const rk = visit ? 'rank_' + G.sort : 'rank';
+    tbody.closest('table').classList.toggle('gp-visit', visit);
+    document.getElementById('gp-ls-head').textContent = visit ? `Since (${G.sort})` : 'Since';
+    const rows = c.filter((r) => r.combo === combo).sort((a, b) => (a[rk] ?? a.rank) - (b[rk] ?? b.rank));
     const best = rows.length ? rows[0].needed_by_going : 0;
     for (const r of rows) {
       const tr = el('tr', r.needed_by_going === 0 ? 'gp-done' : r.needed_by_going === best ? 'gp-top' : '');
       tr.dataset.key = encodeURIComponent(r.combo) + ',' + encodeURIComponent(r.event);
-      tr.appendChild(el('td', 'gp-rank', String(r.rank)));
+      tr.appendChild(el('td', 'gp-rank', String(r[rk] ?? r.rank)));
       const name = el('td', 'gp-ev', r.event);
       if (!r.counted) name.appendChild(el('span', 'gp-chip', 'nobody yet'));
       tr.appendChild(name);
@@ -427,8 +463,13 @@
         const n = r['runs_' + k];
         td.appendChild(el('span', 'gp-c ' + (n === 0 ? 'gp-zero' : r['need_' + k] === 1 ? 'gp-need' : 'gp-ok'), String(n)));
         if (r['pb_' + k]) td.appendChild(el('span', 'gp-pb', r['pb_' + k]));
+        td.title = r['last_' + k] ? `${G.names[k]} last ran here ${dayFmt(new Date(r['last_' + k] + 'T00:00:00Z'))} (${ago(r['last_' + k])} ago)` : n ? '' : `${G.names[k]} hasn't run here`;
         tr.appendChild(td);
       }
+      const since = visit ? r['last_' + G.sort] : null;
+      const ls = el('td', 'gp-ls', since == null ? '—' : since ? ago(since) : 'never');
+      ls.dataset.label = 'Since';
+      tr.appendChild(ls);
       tbody.appendChild(tr);
     }
   });

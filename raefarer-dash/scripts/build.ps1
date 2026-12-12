@@ -10,12 +10,15 @@
 #   data/milestones.json     parkrun's milestone t-shirt counts, for runs and volunteer credits
 #   data/start-times.json    Saturday start time per event name (scripts/set-start-time.ps1)
 #   data/results-to.json     per runner id, the latest Saturday confirmed with no result (refresh-status.ps1 -CloseWeek)
+#   data/last-visits.json    per runner, the date of their last run at each event (written by this build)
+#   data/last-<id>.txt       one-off copy of a runner's all-results page: 'Event|yyyy-mm-dd' (scripts/extract-last-visits.js)
 #   data/A<id>.txt           one per runner, copied from their public profile:
 #                              '# Name SURNAME (A123) ...'          first line
 #                              '# total: N'                         total parkruns
 #                              '# Latest run: yyyy-mm-dd Event'     top row of Most Recent parkruns
 #                              '# Volunteer credits: N'             "Total Credits" row of the Volunteer Summary
 #                              '# Volunteer roles: Role n, Role n'  (kept for reference)
+#                              '# Recent: yyyy-mm-dd Event'         each row of Most Recent parkruns (for last-visits.json)
 #                            rows: 'Event|Runs|BestTime' (Event Summaries table)
 #                               or 'Event|Date|Time|AgeGrade|PB' (full results list)
 #
@@ -37,7 +40,10 @@
 #     a runner "needs" an event when their run count there is below their next round.
 #   Who's going ranking, for a group G:
 #     1. most of G need it   2. fewest of the rest need it (save shared ones for later)
-#     3. shortest drive.
+#     3. the page's "Then by" choice: shortest drive (rank), or longest since the people going
+#        last ran there (rank_earliest: the earliest of their last runs; rank_latest: the latest;
+#        rank_mean: the mean). Someone going who has never run it counts as longer ago than any
+#        date. The visit orders then fall back to drive time.
 #   NENDY: nearest event not run yet, straight line from Cammeray, any parkrun.
 #   Volunteer rate: credits / parkruns should be at least 10% ($volTargetPct). Below it, the page
 #     flags the runner with the credits needed to get back (ceil(runs / 10) - credits).
@@ -165,6 +171,32 @@ $resultsToText = if ($toDates.Count -eq 1) { & $fmtDay $toDates[0] 'd MMM yyyy' 
 function RunsAt($key, $ev) { $v = $runs[$key][$ev]; if ($v) { [int]$v } else { 0 } }
 function PbAt($key, $ev) { $v = $best[$key][$ev]; if ($v) { [string]$v } else { '' } }
 
+# ---- last run at each event, per runner: data/last-visits.json (kept by this build), topped up
+# from data/last-<id>.txt (one-off copy of the all-results page, scripts/extract-last-visits.js)
+# and each runner file's '# Recent: yyyy-mm-dd Event' and '# Latest run:' lines.
+$lvPath = Join-Path $data 'last-visits.json'
+$lastAt = @{}; foreach ($m in $family) { $lastAt[$m.key] = @{} }
+if (Test-Path $lvPath) {
+  ([System.IO.File]::ReadAllText($lvPath) | ConvertFrom-Json).PSObject.Properties | ? { $lastAt.Contains($_.Name) } | % {
+    $k = $_.Name; $_.Value.PSObject.Properties | % { $lastAt[$k][$_.Name] = [string]$_.Value }
+  }
+}
+function Note-Visit($key, $ev, $d) { if ($ev -and $d -match '^\d{4}-\d{2}-\d{2}$' -and (-not $lastAt[$key][$ev] -or $d -gt $lastAt[$key][$ev])) { $lastAt[$key][$ev] = $d } }
+foreach ($m in $family) {
+  $bf = Join-Path $data "last-$($m.id).txt"
+  if (Test-Path $bf) { foreach ($l in [System.IO.File]::ReadAllLines($bf)) { if ($l -and $l -notlike '#*') { $c = $l.Split('|'); Note-Visit $m.key $c[0] $c[1] } } }
+  foreach ($l in [System.IO.File]::ReadAllLines((Join-Path $data "$($m.id).txt"))) {
+    $x = [regex]::Match($l, '^#\s*(?:Recent|Latest run)\s*:\s*(\d{4}-\d{2}-\d{2})\s+(.+?)\s*$')
+    if ($x.Success) { Note-Visit $m.key $x.Groups[2].Value $x.Groups[1].Value }
+  }
+}
+function LastAt($key, $ev) { $v = $lastAt[$key][$ev]; if ($v) { [string]$v } else { '' } }
+# Someone has run a Raefarer event but there's no date for it: re-copy their all-results page.
+foreach ($m in $family) {
+  $undated = @($sydney | ? { (RunsAt $m.key $_.event) -gt 0 -and -not (LastAt $m.key $_.event) } | % { $_.event })
+  if ($undated) { Write-Warning "$($m.id): no last-run date for $($undated.Count) event(s) they've run ($(($undated | select -First 3) -join ', ')...): copy their all-results page with scripts/extract-last-visits.js" }
+}
+
 # ---- upcoming parkrun days, for milestone dates
 # Every Saturday, plus Christmas Day and New Year's Day when they aren't Saturdays
 # (one result counts per day). Assumes a run on each, from the day after the build.
@@ -233,13 +265,33 @@ for ($mask = 1; $mask -lt [math]::Pow(2, $family.Count); $mask++) {
     $t = $_
     $ng = @($going | ? { $t."need_$_" -eq 1 }).Count
     $no = @($rest | ? { $t."need_$_" -eq 1 }).Count
-    [pscustomobject]@{ t = $t; ng = $ng; no = $no }
-  } | sort @{ e = { $_.ng }; Descending = $true }, @{ e = { $_.no } }, @{ e = { $_.t.drive_mins } }, @{ e = { $_.t.event } }
-  $rank = 0
-  foreach ($x in $ranked) {
-    $rank++
-    $row = [ordered]@{ combo = $combo; rank = $rank; event = $x.t.event; needed_by_going = $x.ng; going = $going.Count; needed_by_others = $x.no; drive_mins = $x.t.drive_mins; start_time = $x.t.start_time; counted = $x.t.counted }
-    foreach ($m in $family) { $row["runs_$($m.key)"] = $x.t."runs_$($m.key)"; $row["need_$($m.key)"] = $x.t."need_$($m.key)"; $row["pb_$($m.key)"] = $x.t."pb_$($m.key)" }
+    # Last run there by the people going ('' = never). Never counts as longer ago than any date.
+    $dates = @($going | % { LastAt $_ $t.event })
+    $known = @($dates | ? { $_ })
+    $mean = if ($known.Count) { ([datetime]::new([long](($known | % { [datetime]::ParseExact($_, 'yyyy-MM-dd', $null).Ticks } | measure -Average).Average))).ToString('yyyy-MM-dd') } else { '' }
+    $earliest = if ($known.Count -lt $dates.Count) { '' } else { ($known | sort | select -First 1) }
+    $latest = if ($known.Count) { ($known | sort | select -Last 1) } else { '' }
+    $meanKey = $(if ($known.Count -lt $dates.Count) { '0' } else { '1' }) + $mean
+    [pscustomobject]@{ t = $t; ng = $ng; no = $no; earliest = $earliest; latest = $latest; mean = $(if ($known.Count -lt $dates.Count) { '' } else { $mean }); meanKey = $meanKey }
+  }
+  # One rank per sort option on the page: who needs it first, then the chosen order, then drive time.
+  $need = @(@{ e = { $_.ng }; Descending = $true }, @{ e = { $_.no } })
+  $tail = @(@{ e = { $_.t.drive_mins } }, @{ e = { $_.t.event } })
+  $rankOf = @{}
+  foreach ($opt in @(
+      @{ name = 'drive'; by = @() },
+      @{ name = 'earliest'; by = @(@{ e = { $_.earliest } }) },
+      @{ name = 'latest'; by = @(@{ e = { $_.latest } }) },
+      @{ name = 'mean'; by = @(@{ e = { $_.meanKey } }) })) {
+    $i = 0; $rankOf[$opt.name] = @{}
+    foreach ($x in ($ranked | sort -Property ($need + $opt.by + $tail))) { $i++; $rankOf[$opt.name][$x.t.event] = $i }
+  }
+  foreach ($x in ($ranked | sort { $rankOf.drive[$_.t.event] })) {
+    $ev = $x.t.event
+    $row = [ordered]@{ combo = $combo; rank = $rankOf.drive[$ev]; rank_earliest = $rankOf.earliest[$ev]; rank_latest = $rankOf.latest[$ev]; rank_mean = $rankOf.mean[$ev]
+      event = $ev; needed_by_going = $x.ng; going = $going.Count; needed_by_others = $x.no; drive_mins = $x.t.drive_mins; start_time = $x.t.start_time; counted = $x.t.counted
+      last_earliest = $x.earliest; last_latest = $x.latest; last_mean = $x.mean }
+    foreach ($m in $family) { $row["runs_$($m.key)"] = $x.t."runs_$($m.key)"; $row["need_$($m.key)"] = $x.t."need_$($m.key)"; $row["pb_$($m.key)"] = $x.t."pb_$($m.key)"; $row["last_$($m.key)"] = (LastAt $m.key $ev) }
     $combos += [pscustomobject]$row
   }
 }
@@ -317,6 +369,9 @@ if (Test-Path $prevPath) {
 
 $latchOut = [ordered]@{}; foreach ($m in $family) { $latchOut[$m.key] = $latched[$m.key] }
 [System.IO.File]::WriteAllText($latchPath, ($latchOut | ConvertTo-Json) + "`n", (New-Object System.Text.UTF8Encoding $false))
+$lvOut = [ordered]@{}
+foreach ($m in $family) { $o = [ordered]@{}; foreach ($ev in ($lastAt[$m.key].Keys | sort)) { $o[$ev] = $lastAt[$m.key][$ev] }; $lvOut[$m.key] = $o }
+[System.IO.File]::WriteAllText($lvPath, ($lvOut | ConvertTo-Json -Depth 3) + "`n", (New-Object System.Text.UTF8Encoding $false))
 $snap = [ordered]@{}; foreach ($f in $tileFields) { $snap[$f] = [int]$familyRow.$f }
 $hist[$asOf] = [pscustomobject]$snap
 [System.IO.File]::WriteAllText($histPath, ($hist | ConvertTo-Json -Depth 3) + "`n", (New-Object System.Text.UTF8Encoding $false))
