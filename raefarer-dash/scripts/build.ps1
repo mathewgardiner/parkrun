@@ -40,10 +40,9 @@
 #     a runner "needs" an event when their run count there is below their next round.
 #   Who's going ranking, for a group G:
 #     1. most of G need it   2. fewest of the rest need it (save shared ones for later)
-#     3. the page's "Then by" choice: shortest drive (rank), or longest since the people going
-#        last ran there (rank_earliest: the earliest of their last runs; rank_latest: the latest;
-#        rank_mean: the mean). Someone going who has never run it counts as longer ago than any
-#        date. The visit orders then fall back to drive time.
+#     3. the page's "Then by" choice: shortest drive (rank), or longest since one person last ran
+#        there (rank_judi, rank_katie, rank_mathew). Never run counts as longer ago than any date.
+#        The visit orders then fall back to drive time.
 #   NENDY: nearest event not run yet, straight line from Cammeray, any parkrun.
 #   Volunteer rate: credits / parkruns should be at least 10% ($volTargetPct). Below it, the page
 #     flags the runner with the credits needed to get back (ceil(runs / 10) - credits).
@@ -265,32 +264,26 @@ for ($mask = 1; $mask -lt [math]::Pow(2, $family.Count); $mask++) {
     $t = $_
     $ng = @($going | ? { $t."need_$_" -eq 1 }).Count
     $no = @($rest | ? { $t."need_$_" -eq 1 }).Count
-    # Last run there by the people going ('' = never). Never counts as longer ago than any date.
-    $dates = @($going | % { LastAt $_ $t.event })
-    $known = @($dates | ? { $_ })
-    $mean = if ($known.Count) { ([datetime]::new([long](($known | % { [datetime]::ParseExact($_, 'yyyy-MM-dd', $null).Ticks } | measure -Average).Average))).ToString('yyyy-MM-dd') } else { '' }
-    $earliest = if ($known.Count -lt $dates.Count) { '' } else { ($known | sort | select -First 1) }
-    $latest = if ($known.Count) { ($known | sort | select -Last 1) } else { '' }
-    $meanKey = $(if ($known.Count -lt $dates.Count) { '0' } else { '1' }) + $mean
-    [pscustomobject]@{ t = $t; ng = $ng; no = $no; earliest = $earliest; latest = $latest; mean = $(if ($known.Count -lt $dates.Count) { '' } else { $mean }); meanKey = $meanKey }
+    $o = [ordered]@{ t = $t; ng = $ng; no = $no }
+    # Last run there per person ('' = never, which sorts as longer ago than any date)
+    foreach ($m in $family) { $o["last_$($m.key)"] = (LastAt $m.key $t.event) }
+    [pscustomobject]$o
   }
   # One rank per sort option on the page: who needs it first, then the chosen order, then drive time.
+  # Options: drive time, or longest since one person (rank_<key>) last ran there.
   $need = @(@{ e = { $_.ng }; Descending = $true }, @{ e = { $_.no } })
   $tail = @(@{ e = { $_.t.drive_mins } }, @{ e = { $_.t.event } })
   $rankOf = @{}
-  foreach ($opt in @(
-      @{ name = 'drive'; by = @() },
-      @{ name = 'earliest'; by = @(@{ e = { $_.earliest } }) },
-      @{ name = 'latest'; by = @(@{ e = { $_.latest } }) },
-      @{ name = 'mean'; by = @(@{ e = { $_.meanKey } }) })) {
+  $opts = @(@{ name = 'drive'; by = @() }) + @($family | % { @{ name = $_.key; by = @(@{ e = "last_$($_.key)" }) } })
+  foreach ($opt in $opts) {
     $i = 0; $rankOf[$opt.name] = @{}
     foreach ($x in ($ranked | sort -Property ($need + $opt.by + $tail))) { $i++; $rankOf[$opt.name][$x.t.event] = $i }
   }
   foreach ($x in ($ranked | sort { $rankOf.drive[$_.t.event] })) {
     $ev = $x.t.event
-    $row = [ordered]@{ combo = $combo; rank = $rankOf.drive[$ev]; rank_earliest = $rankOf.earliest[$ev]; rank_latest = $rankOf.latest[$ev]; rank_mean = $rankOf.mean[$ev]
-      event = $ev; needed_by_going = $x.ng; going = $going.Count; needed_by_others = $x.no; drive_mins = $x.t.drive_mins; start_time = $x.t.start_time; counted = $x.t.counted
-      last_earliest = $x.earliest; last_latest = $x.latest; last_mean = $x.mean }
+    $row = [ordered]@{ combo = $combo; rank = $rankOf.drive[$ev]
+      event = $ev; needed_by_going = $x.ng; going = $going.Count; needed_by_others = $x.no; drive_mins = $x.t.drive_mins; start_time = $x.t.start_time; counted = $x.t.counted }
+    foreach ($m in $family) { $row["rank_$($m.key)"] = $rankOf[$m.key][$ev] }
     foreach ($m in $family) { $row["runs_$($m.key)"] = $x.t."runs_$($m.key)"; $row["need_$($m.key)"] = $x.t."need_$($m.key)"; $row["pb_$($m.key)"] = $x.t."pb_$($m.key)"; $row["last_$($m.key)"] = (LastAt $m.key $ev) }
     $combos += [pscustomobject]$row
   }

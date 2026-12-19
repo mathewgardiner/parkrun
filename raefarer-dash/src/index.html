@@ -167,9 +167,9 @@
       <label class="gp-pick-label" for="gp-sort">Then by</label>
       <select id="gp-sort" class="gp-sort">
         <option value="drive">Drive time</option>
-        <option value="earliest">Longest since: earliest of us</option>
-        <option value="latest">Longest since: latest of us</option>
-        <option value="mean">Longest since: mean of us</option>
+        <option value="judi">Longest since: Judi</option>
+        <option value="katie">Longest since: Katie</option>
+        <option value="mathew">Longest since: Mathew</option>
       </select>
     </div>
     <div class="gp-legend">
@@ -274,7 +274,7 @@
     <summary>About these numbers</summary>
     <ul>
       <li>Raefarer: a round is a run at all 36 Greater Sydney parkruns. An event none of you has run doesn't count yet; once anyone runs it, it counts for everyone. A finished round stays finished, so a new event joins the round you're working on.</li>
-      <li>Where to go next: ranked by how many of the group need it, then events the others have already done (saving shared ones for when you're all together), then your "Then by" pick. Drive time is from Cammeray. "Longest since" uses the last time each person going ran there: earliest of us puts first the event one of you has been away from longest, latest of us the event none of you has been to for longest, and mean of us averages them. Someone who has never run it counts as longest of all. Since shows how long ago, by that measure.</li>
+      <li>Where to go next: ranked by how many of the group need it, then events the others have already done (saving shared ones for when you're all together), then your "Then by" pick. Drive time is from Cammeray. "Longest since" puts first the events that person ran longest ago; one they've never run counts as longest of all. It's only offered for someone who's going. Since shows how long ago they last ran there.</li>
       <li>Next t-shirt: parkrun milestones are 25, 50, 100, 200, 250, then every 100 to 1000, for runs and for volunteer credits. The date is a projection: a parkrun every Saturday plus Christmas Day and New Year's Day, minus any you say you'll miss.</li>
       <li>Family tiles: change since the previous weekly refresh.</li>
       <li>Volunteer credits: one per day volunteered, from each parkrun profile.</li>
@@ -434,10 +434,16 @@
       const tr = el('tr', 'gp-empty'); const td = el('td', null, 'Pick at least one person to rank events.'); td.colSpan = 9; tr.appendChild(td); tbody.appendChild(tr);
       return;
     }
-    const visit = G.sort !== 'drive';
-    const rk = visit ? 'rank_' + G.sort : 'rank';
+    // "Longest since <person>" only applies while that person is going; otherwise drive time.
+    // G.sort keeps the choice, so it comes back when they're picked again.
+    const sel = document.getElementById('gp-sort');
+    for (const o of sel.options) o.disabled = o.value !== 'drive' && !G.going.has(o.value);
+    const by = G.sort !== 'drive' && G.going.has(G.sort) ? G.sort : 'drive';
+    sel.value = by;
+    const visit = by !== 'drive';
+    const rk = visit ? 'rank_' + by : 'rank';
     tbody.closest('table').classList.toggle('gp-visit', visit);
-    document.getElementById('gp-ls-head').textContent = visit ? `Since (${G.sort})` : 'Since';
+    document.getElementById('gp-ls-head').textContent = visit ? `Since (${G.names[by]})` : 'Since';
     const rows = c.filter((r) => r.combo === combo).sort((a, b) => (a[rk] ?? a.rank) - (b[rk] ?? b.rank));
     const best = rows.length ? rows[0].needed_by_going : 0;
     for (const r of rows) {
@@ -466,7 +472,7 @@
         td.title = r['last_' + k] ? `${G.names[k]} last ran here ${dayFmt(new Date(r['last_' + k] + 'T00:00:00Z'))} (${ago(r['last_' + k])} ago)` : n ? '' : `${G.names[k]} hasn't run here`;
         tr.appendChild(td);
       }
-      const since = visit ? r['last_' + G.sort] : null;
+      const since = visit ? r['last_' + by] : null;
       const ls = el('td', 'gp-ls', since == null ? '—' : since ? ago(since) : 'never');
       ls.dataset.label = 'Since';
       tr.appendChild(ls);
