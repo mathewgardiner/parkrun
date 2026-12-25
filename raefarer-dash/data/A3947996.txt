@@ -1,8 +1,9 @@
-# Katie (A3947996) — fetched 2026-12-25 from https://www.parkrun.com.au/parkrunner/3947996/ (Event Summaries)
-# total: 189
-# Latest run: 2026-12-25 Willoughby
+# Katie (A3947996) — fetched 2026-12-26 from https://www.parkrun.com.au/parkrunner/3947996/ (Event Summaries)
+# total: 190
+# Latest run: 2026-12-26 Elara Riparian Parklands
 # Volunteer credits: 19
 # Volunteer roles: Timekeeper 1, Token Sorting 6, Marshal 3, Other 1, Barcode Scanning 3, Funnel Manager 1, Tail Walker 3, parkwalker 1
+# Recent: 2026-12-26 Elara Riparian Parklands
 # Recent: 2026-12-25 Willoughby
 # Recent: 2026-12-19 Cabarita
 # Recent: 2026-12-12 Chipping Norton
@@ -12,7 +13,6 @@
 # Recent: 2026-11-14 Willoughby
 # Recent: 2026-11-07 Willoughby
 # Recent: 2026-10-31 Port Macquarie
-# Recent: 2026-10-24 Rhodes
 # Event|Runs|BestTime
 Willoughby|45|22:13
 North Sydney|19|22:27
@@ -34,12 +34,12 @@ Southern Highlands Botanic Gardens|3|21:36
 Cooks River|3|23:33
 The Ponds|3|23:01
 Chipping Norton|3|21:56
+Elara Riparian Parklands|3|22:47
 Mosman|3|22:33
 Dolls Point|3|22:58
 Mt Penang|2|22:32
 Rex Jackson Oval|2|27:09
 Australian Botanic Garden Mount Annan|2|25:58
-Elara Riparian Parklands|2|22:56
 Penrith Lakes|2|23:35
 Campbelltown|2|23:55
 Cabarita|2|22:10
