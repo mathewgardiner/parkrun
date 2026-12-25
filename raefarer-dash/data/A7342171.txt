@@ -1,8 +1,9 @@
-# Judi (A7342171) — fetched 2026-12-19 from https://www.parkrun.com.au/parkrunner/7342171/ (Event Summaries)
-# total: 206
-# Latest run: 2026-12-19 Cabarita
+# Judi (A7342171) — fetched 2026-12-25 from https://www.parkrun.com.au/parkrunner/7342171/ (Event Summaries)
+# total: 207
+# Latest run: 2026-12-25 Willoughby
 # Volunteer credits: 26
 # Volunteer roles: Timekeeper 1, Token Sorting 2, Marshal 5, Pre-event Setup 1, Other 1, Barcode Scanning 5, Finish Tokens 1, Funnel Manager 3, Finish Token Support 3, Tail Walker 5, parkwalker 1
+# Recent: 2026-12-25 Willoughby
 # Recent: 2026-12-19 Cabarita
 # Recent: 2026-12-12 Chipping Norton
 # Recent: 2026-12-05 North Sydney
@@ -12,9 +13,8 @@
 # Recent: 2026-11-07 Willoughby
 # Recent: 2026-10-31 Willoughby
 # Recent: 2026-10-24 Rhodes
-# Recent: 2026-10-17 Southern Highlands Botanic Gardens
 # Event|Runs|BestTime
-Willoughby|51|29:20
+Willoughby|52|29:20
 North Sydney|16|30:51
 Southern Highlands Botanic Gardens|9|29:24
 Wentworth Common|5|28:59

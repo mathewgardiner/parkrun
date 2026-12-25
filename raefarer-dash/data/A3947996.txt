@@ -1,8 +1,9 @@
-# Katie (A3947996) — fetched 2026-12-19 from https://www.parkrun.com.au/parkrunner/3947996/ (Event Summaries)
-# total: 188
-# Latest run: 2026-12-19 Cabarita
+# Katie (A3947996) — fetched 2026-12-25 from https://www.parkrun.com.au/parkrunner/3947996/ (Event Summaries)
+# total: 189
+# Latest run: 2026-12-25 Willoughby
 # Volunteer credits: 19
 # Volunteer roles: Timekeeper 1, Token Sorting 6, Marshal 3, Other 1, Barcode Scanning 3, Funnel Manager 1, Tail Walker 3, parkwalker 1
+# Recent: 2026-12-25 Willoughby
 # Recent: 2026-12-19 Cabarita
 # Recent: 2026-12-12 Chipping Norton
 # Recent: 2026-12-05 North Sydney
@@ -12,9 +13,8 @@
 # Recent: 2026-11-07 Willoughby
 # Recent: 2026-10-31 Port Macquarie
 # Recent: 2026-10-24 Rhodes
-# Recent: 2026-10-17 North Sydney
 # Event|Runs|BestTime
-Willoughby|44|22:13
+Willoughby|45|22:13
 North Sydney|19|22:27
 Parramatta|5|22:16
 Wentworth Common|5|21:57
